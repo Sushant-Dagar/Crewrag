@@ -62,3 +62,20 @@ ADK version: `GOOGLE_API_KEY=... adk run adk_crew`
 ## CI
 
 GitHub Actions runs the tests and builds the Docker image on every push and pull request.
+
+## GraphRAG and benchmark
+
+`crewrag/graph_store.py` adds a knowledge-graph retriever. Chunks are linked to the entities they mention, and a query follows rare shared entities to reach facts that vector search misses. It is a library class (`GraphStore`); the API still uses `DocStore`.
+
+`python -m bench.run` compares the two on 200 generated chunks:
+
+| Retriever | Questions | recall@4 |
+|---|---|---|
+| vector | one-hop | 0.980 |
+| vector | two-hop | 0.460 |
+| graph | one-hop | 1.000 |
+| graph | two-hop | 1.000 |
+
+The script also reports latency and estimated context tokens per query.
+
+Limits: the corpus is synthetic and built around entity links, entity extraction is a capitalisation heuristic, and the vector baseline uses the offline hashing embedder. These numbers do not predict results on real documents.
